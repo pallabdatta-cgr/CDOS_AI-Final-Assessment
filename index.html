@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Final Assessment CDOS_AI_NW H1</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Course & Assessment Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
+          AI
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">
+              FA.CDOS AI_NW.H1
+            </span>
+            <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">
+              Final Assessment CDOS_AI_NW H1
+            </h1>
+          </div>
+          <p id="headerCandidateInfo" class="text-xs text-slate-500 truncate hidden">
+            Candidate: <span id="displayCandidateName" class="font-medium text-slate-700"></span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Timer & Active Controls -->
+      <div id="examHeaderControls" class="hidden items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Timer Display -->
+        <div id="timerBox" class="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-800 transition-colors duration-300">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="text-xs font-medium hidden md:inline">Time Left:</span>
+          <span id="timerDisplay" class="font-mono font-bold text-sm sm:text-base tracking-tight">01:00:00</span>
+        </div>
+
+        <!-- Pause / Resume Button -->
+        <button id="pauseBtn" type="button" onclick="togglePause()" title="Pause or Resume Timer"
+          class="p-2 sm:px-3 sm:py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition shadow-xs">
+          <svg id="pauseIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="pauseText" class="hidden sm:inline">Pause</span>
+        </button>
+
+        <!-- Submit Button -->
+        <button type="button" onclick="openSubmitModal()"
+          class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+          Finish Attempt
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- 1. START SCREEN -->
+    <section id="startScreen" class="max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-8 text-white">
+          <span class="inline-block text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-xs mb-3">
+            Official Assessment Portal
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Final Assessment CDOS_AI_NW H1
+          </h2>
+          <p class="mt-2 text-indigo-100 text-sm sm:text-base">
+            Workplace Communication, Productivity Tools (Excel, Word, PowerPoint) &amp; AI Fundamentals
+          </p>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <!-- Key Exam Metadata -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-4 text-center">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="text-xs font-medium text-slate-500">Questions</div>
+              <div class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">30 MCQs</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="text-xs font-medium text-slate-500">Total Marks</div>
+              <div class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">70.00</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="text-xs font-medium text-slate-500">Time Limit</div>
+              <div class="text-lg sm:text-xl font-bold text-indigo-600 mt-0.5">1 Hour</div>
+            </div>
+          </div>
+
+          <!-- Instructions -->
+          <div class="rounded-xl bg-amber-50/70 border border-amber-200/80 p-4 text-sm text-amber-900 space-y-2">
+            <div class="font-semibold flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Assessment Instructions
+            </div>
+            <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm text-amber-800">
+              <li>The exam consists of <strong>30 questions</strong> carrying either <strong>2.00</strong> or <strong>3.00 marks</strong> each (Total: 70 marks).</li>
+              <li>A <strong>60-minute (01:00:00)</strong> timer begins as soon as you start. The exam auto-submits when time expires.</li>
+              <li>Use the <strong>Quiz Navigation</strong> palette to jump to any question, flag items for review, or switch to All-Questions view.</li>
+            </ul>
+          </div>
+
+          <!-- Candidate Form -->
+          <form id="startForm" onsubmit="startExam(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="candidateName" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Candidate Full Name
+                </label>
+                <input id="candidateName" type="text" required placeholder="e.g., Ritika Sharma"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition" />
+              </div>
+              <div>
+                <label for="candidateId" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Enrollment / Roll ID
+                </label>
+                <input id="candidateId" type="text" required placeholder="e.g., CDOS-2026-104"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition" />
+              </div>
+            </div>
+
+            <button type="submit"
+              class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-sm sm:text-base shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>Start Assessment</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ACTIVE EXAM SCREEN -->
+    <section id="examScreen" class="hidden">
+      <!-- Pause Overlay Banner -->
+      <div id="pauseOverlay" class="hidden fixed inset-0 z-30 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center shadow-xl border border-slate-200 space-y-4">
+          <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Assessment Paused</h3>
+          <p class="text-sm text-slate-600">
+            Your countdown timer is paused at <span id="pausedTimeLabel" class="font-mono font-bold text-slate-900"></span>. Questions are hidden while paused.
+          </p>
+          <button type="button" onclick="togglePause()"
+            class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition cursor-pointer">
+            Resume Assessment
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col lg:flex-row gap-6 items-start">
+        <!-- Left / Main Question Workspace -->
+        <div class="w-full lg:flex-1 space-y-4">
+          <!-- View Mode & Progress Toolbar -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-semibold text-slate-500">Progress:</span>
+              <div class="w-28 sm:w-40 h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="progressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <span id="progressText" class="text-xs font-bold text-slate-700">0 / 30 Answered</span>
+            </div>
+
+            <!-- Single vs All Questions Toggle -->
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/80">
+              <button id="singleViewBtn" type="button" onclick="setViewMode('single')"
+                class="px-3 py-1 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-xs transition cursor-pointer">
+                One by One
+              </button>
+              <button id="allViewBtn" type="button" onclick="setViewMode('all')"
+                class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                View All (30)
+              </button>
+            </div>
+          </div>
+
+          <!-- Questions Container -->
+          <div id="questionsContainer" class="space-y-5"></div>
+
+          <!-- Bottom Pagination Controls (Visible in Single View) -->
+          <div id="singlePaginationBar" class="flex items-center justify-between gap-3 pt-2">
+            <button id="prevBtn" type="button" onclick="navigateQuestion(-1)"
+              class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none text-slate-700 text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+              </svg>
+              Previous
+            </button>
+
+            <button id="clearChoiceBtn" type="button" onclick="clearCurrentAnswer()"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+              Clear Selection
+            </button>
+
+            <button id="nextBtn" type="button" onclick="navigateQuestion(1)"
+              class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+              <span id="nextBtnText">Next Question</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Quiz Navigation Palette -->
+        <aside class="w-full lg:w-80 shrink-0 lg:sticky lg:top-22 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slate-900">Quiz Navigation</h3>
+              <span id="flaggedCountBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                0 Flagged
+              </span>
+            </div>
+
+            <!-- 30-Question Grid -->
+            <div id="paletteGrid" class="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-5 gap-2"></div>
+
+            <!-- Legend -->
+            <div class="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px] text-slate-600">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-emerald-600 inline-block"></span>
+                <span>Answered</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-white border-2 border-indigo-600 inline-block"></span>
+                <span>Current</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-slate-100 border border-slate-300 inline-block"></span>
+                <span>Not Visited</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-amber-400 inline-block"></span>
+                <span>Flagged</span>
+              </div>
+            </div>
+
+            <button type="button" onclick="openSubmitModal()"
+              class="mt-4 w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">
+              Submit All and Finish
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 3. RESULTS & REVIEW SCREEN -->
+    <section id="resultScreen" class="hidden space-y-6">
+      <!-- LMS Summary Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 px-6 py-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span id="submissionReasonBadge" class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-2">
+              State: Finished
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold">Assessment Review &amp; Grade Report</h2>
+            <p class="text-slate-400 text-xs sm:text-sm mt-0.5">
+              Candidate: <span id="resCandidateName" class="text-white font-medium"></span> (<span id="resCandidateId" class="text-slate-300"></span>)
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="retakeExam()"
+              class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+              Retake Assessment
+            </button>
+          </div>
+        </div>
+
+        <!-- Moodle-style Attempt Summary Table -->
+        <div class="p-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="text-xs font-medium text-slate-500">Final Grade</div>
+              <div id="resGradeText" class="text-xl sm:text-2xl font-extrabold text-indigo-600 mt-1">0.00 / 70.00</div>
+              <div id="resPercentText" class="text-xs font-semibold text-slate-600 mt-0.5">0%</div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="text-xs font-medium text-slate-500">Time Taken</div>
+              <div id="resTimeTaken" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">0 mins 0 secs</div>
+              <div class="text-xs text-slate-500 mt-0.5">Allowed: 60 mins</div>
+            </div>
+            <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/80">
+              <div class="text-xs font-medium text-emerald-700">Correct Answers</div>
+              <div id="resCorrectCount" class="text-xl sm:text-2xl font-bold text-emerald-700 mt-1">0 / 30</div>
+              <div class="text-xs text-emerald-600 mt-0.5">Questions accurate</div>
+            </div>
+            <div class="p-4 rounded-xl bg-rose-50/60 border border-rose-200/80">
+              <div class="text-xs font-medium text-rose-700">Incorrect / Unanswered</div>
+              <div id="resIncorrectCount" class="text-xl sm:text-2xl font-bold text-rose-700 mt-1">0 / 30</div>
+              <div id="resUnansweredSub" class="text-xs text-rose-600 mt-0.5">0 unanswered</div>
+            </div>
+          </div>
+
+          <!-- Filter Bar for Review -->
+          <div class="mt-6 pt-5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-base font-bold text-slate-900">Detailed Question-by-Question Review</h3>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+              <button type="button" onclick="filterReview('all')" id="revFilterAll"
+                class="px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs cursor-pointer">
+                All (30)
+              </button>
+              <button type="button" onclick="filterReview('correct')" id="revFilterCorrect"
+                class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
+                Correct
+              </button>
+              <button type="button" onclick="filterReview('incorrect')" id="revFilterIncorrect"
+                class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
+                Incorrect / Missed
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review Cards Container -->
+      <div id="reviewContainer" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Confirmation Modal (Replaces window.confirm) -->
+  <div id="submitModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Submit Final Assessment?</h3>
+          <p id="modalSummaryText" class="text-sm text-slate-600 mt-1">
+            You have answered X out of 30 questions. Once submitted, you cannot change your answers.
+          </p>
+        </div>
+      </div>
+
+      <div id="modalUnansweredWarning" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800 font-medium">
+        Note: You still have unanswered or flagged questions remaining.
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeSubmitModal()"
+          class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition cursor-pointer">
+          Return to Attempt
+        </button>
+        <button type="button" onclick="submitExam('Submitted by Candidate')"
+          class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-xs transition cursor-pointer">
+          Submit All &amp; Finish
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Complete dataset of all 30 questions, exact options, mark weights (total = 70), and verified keys
+    const QUESTIONS = [
+      {
+        id: 1,
+        marks: 3,
+        text: "When analysing sales data across different regions, managers usually need to summarize totals and highlight unusual values.\nWhich set of Excel tools is MOST LIKELY to help achieve this?",
+        options: [
+          "COUNTIF + basic filter",
+          "Sum + Filter",
+          "VLOOKUP + charts only",
+          "SUMIFS + PivotTable + Conditional Formatting"
+        ],
+        correctIndex: 3
+      },
+      {
+        id: 2,
+        marks: 2,
+        text: "Choose the correct option to complete the sentence: \"I _______ my graduation in 2024.\"",
+        options: [
+          "Am completing",
+          "Will complete",
+          "Complete",
+          "Completed"
+        ],
+        correctIndex: 3
+      },
+      {
+        id: 3,
+        marks: 3,
+        text: "Statements:\nI. An employee often misses deadlines despite working long hours.\nII. The employee randomly picks tasks to work on during the day instead of following a planned order.\n\nWhich of the following is true in this scenario?",
+        options: [
+          "Statement I is the cause and Statement II is its effect",
+          "Statement II is the cause and Statement I is its effect",
+          "Both statements are effects of a common cause",
+          "Both statements are effects of unrelated causes"
+        ],
+        correctIndex: 1
+      },
+      {
+        id: 4,
+        marks: 2,
+        text: "While reviewing a document, a teacher notices that some paragraphs have too much space above or below them. The spacing is inconsistent and makes the document look unprofessional. What is the best way to fix this?",
+        options: [
+          "Adjust the Paragraph Spacing settings for all text",
+          "Copy and paste the content into a new document",
+          "Manually add or delete blank lines until the spacing looks right",
+          "Increase the document's margins"
+        ],
+        correctIndex: 0
+      },
+      {
+        id: 5,
+        marks: 3,
+        text: "General Rule: In Excel, the IF function can be used to check whether a cell is blank and return a specific text if the condition is true.\nYou want Excel to display \"Pending\" whenever a cell is blank and otherwise show the cell's original value.\nWhich formula correctly applies this logic?",
+        options: [
+          "=IFERROR(A1, \"Pending\")",
+          "=IF(A1>0, \"Pending\", \"\")",
+          "=IF(A1=\"\", \"Pending\", A1)",
+          "=SUM(A1, \"Pending\")"
+        ],
+        correctIndex: 2
+      },
+      {
+        id: 6,
+        marks: 2,
+        text: "Column A lists the names of employees who have submitted their timesheets. Arjun wants to count how many employees have submitted. Which function should he use ?",
+        options: [
+          "=COUNTA(A2:A50)",
+          "=COUNTBLANK(A2:A50)",
+          "=COUNT(A2:A50)",
+          "=SUM(A2:A50)"
+        ],
+        correctIndex: 0
+      },
+      {
+        id: 7,
+        marks: 2,
+        text: "Shortcut key to Paste Text in a Word file is",
+        options: [
+          "CTRL + O",
+          "CTRL + F",
+          "CTRL + S",
+          "CTRL + V"
+        ],
+        correctIndex: 3
+      },
+      {
+        id: 8,
+        marks: 2,
+        text: "An interviewer asks, \"What is your biggest weakness?\" Which response is the most effective ?",
+        options: [
+          "\"I used to avoid public speaking, so I joined a speaking club and volunteered to present during college projects. With practice, I've become more confident.\"",
+          "\"I don't have any real weaknesses yet, but I'm always open to feedback and willing to improve.\"",
+          "\"I'm weak at maths, but I believe I don't need much maths for this job.\"",
+          "\"I tend to be a perfectionist and sometimes spend extra time making sure my work is accurate and of high quality.\""
+        ],
+        correctIndex: 0
+      },
+      {
+        id: 9,
+        marks: 3,
+        text: "A team lead regularly requests weekly work reports from his team members. He notices that when he sends messages like, \"Please share the report by 4 PM today,\" the report is submitted on time. However, when he writes, \"Please share the report As Soon as Possible\", the submission is mostly delayed.\nBased on these two observations, what can you conclude?",
+        options: [
+          "Clear messages with specific details reduce confusion and delays",
+          "People only understand the urgency if a fixed time is given",
+          "People delay tasks intentionally",
+          "Short messages are always better than detailed ones"
+        ],
+        correctIndex: 0
+      },
+      {
+        id: 10,
+        marks: 2,
+        text: "Choose the correct sentence:",
+        options: [
+          "I have interview today at the banks near my house.",
+          "I has an interview tomorrow at the bank near my house.",
+          "I had a interview tomorrow at some bank near my house.",
+          "I have an interview tomorrow at a bank near my house."
+        ],
+        correctIndex: 3
+      },
+      {
+        id: 11,
+        marks: 2,
+        text: "Choose the correct option to complete the sentence:\n\"Each of the team members _______ a laptop.\"",
+        options: [
+          "Were",
+          "Have",
+          "Are having",
+          "Has"
+        ],
+        correctIndex: 3
+      },
+      {
+        id: 12,
+        marks: 2,
+        text: "Read the message and choose its purpose.\n\"In a workplace, completing assigned tasks is important, but employees also need to recognise problems and find ways to address them. When an issue occurs, simply correcting the immediate mistake may not prevent it from happening again. Understanding its cause and discussing possible solutions with colleagues can help improve the way a team works. Employees who take initiative while following workplace procedures can contribute to better results and build trust with their colleagues and supervisors.\"",
+        options: [
+          "Identify the cause and work with others to prevent recurrence",
+          "Resolve the issue independently to avoid delays",
+          "Correct the mistake and follow existing procedures",
+          "Discuss possible solutions and let the supervisor decide."
+        ],
+        correctIndex: 0
+      },
+      {
+        id: 13,
+        marks: 2,
+        text: "Vikram types \"January\" in cell A1 and wants to fill the next 11 cells with the remaining months quickly. What should he do?",
+        options: [
+          "Drag the Fill Handle down from cell A1",
+          "Copy cell A1 and paste it into the next 11 cells",
+          "Type each month manually in cells A2 to A12",
+          "Type the first letter of each month and let AutoComplete finish it"
+        ],
+        correctIndex: 0
+      },
+      {
+        id: 14,
+        marks: 2,
+        text: "Arrange the sentences to form a meaningful paragraph.\nP) She then listed the tasks in order of priority.\nQ) Sana had five tasks to finish before the deadline.\nR) By evening, she had completed all of them.\nS) She started with the most urgent and important task",
+        options: [
+          "QSPR",
+          "QPSR",
+          "SQPR",
+          "PQSR"
+        ],
+        correctIndex: 1
+      },
+      {
+        id: 15,
+        marks: 2,
+        text: "Read the passage carefully and identify the section that contains a grammatical error.\n\"Ritika has joined the company as a trainee in 2021. Within two years, she had been promoted to team lead. Her manager often praises her for her problem-solving skills. Last month, she received the Employee of the Month award.\"",
+        options: [
+          "Ritika has joined the company",
+          "she had been promoted",
+          "Her manager often praises her",
+          "she received the Employee of the Month award"
+        ],
+        correctIndex: 0
+      },
+      {
+        id: 16,
+        marks: 2,
+        text: "Karan has a sales sheet with data from five regions. He wants to see only the rows for the \"Delhi\" region without deleting any other data. What should he use?",
+        options: [
+          "Find",
+          "Filter",
+          "Sort",
+          "Remove Duplicates"
+        ],
+        correctIndex: 1
+      },
+      {
+        id: 17,
+        marks: 2,
+        text: "You have a sales sheet and want a new column to automatically label any transaction over 25,000 as \"High Value\" and all others as \"Normal\". Which formula would work best?",
+        options: [
+          "=IF(A2>25000, \"High Value\", \"Normal\")",
+          "=COUNTIF(A2, \"High Value\")",
+          "=SUM(A2>25000, \"High Value\", \"Normal\")",
+          "=IF(A2<25000, \"High Value\", \"Normal\")"
+        ],
+        correctIndex: 0
+      },
+      {
+        id: 18,
+        marks: 3,
+        text: "Two candidates attend an interview for the same role. Both have similar qualifications and answered all technical questions correctly.\n• Candidate 1: Formal trousers and shirt, polished shoes, neatly combed hair, carries a printed CV, speaks confidently but occasionally pauses and uses filler words.\n• Candidate 2: Jeans and a round neck tshirt, tidy hair, forgets the CV, speaks fluently and maintains strong eye contact, but interrupts the interviewer in between the conversation.\n\nIf you were the interviewer, whom would you select?",
+        options: [
+          "Candidate 2 because of his fluent speech and strong eye contact",
+          "I would randomly choose any candidate as both answered the questions correctly",
+          "Candidate 1 because he is well-groomed and prepared",
+          "Candidate 2 because Candidate 1 used filler words"
+        ],
+        correctIndex: 2
+      },
+      {
+        id: 19,
+        marks: 2,
+        text: "A customer service manager notices that a report prepared by her team has inconsistent heading styles: some headings are bold, some italic, and some are plain text. She wants to apply a uniform style across the whole document. What is the most effective way to achieve this?",
+        options: [
+          "Select each heading manually and change the font",
+          "Change the page layout to Landscape",
+          "Increase the font size for all text in the document",
+          "Apply a built-in Heading Style (e.g., Heading 1) to all headings for consistency"
+        ],
+        correctIndex: 3
+      },
+      {
+        id: 20,
+        marks: 3,
+        text: "Anita hesitates to speak during team meetings because she fears she may not express her ideas clearly. She feels nervous about speaking in public and worries that others may find her questions or ideas silly. She wants to overcome this fear and participate more confidently in team meetings.\nWhich goal would be the most effective for her?",
+        options: [
+          "\"For the next few weeks, I will prepare my points before meetings.\"",
+          "\"I will stop feeling scared when others speak English.\"",
+          "\"For the next four weeks, I will share at least one idea or question in every team meeting, even if I feel nervous.\"",
+          "\"I will try to speak more in meetings.\""
+        ],
+        correctIndex: 2
+      },
+      {
+        id: 21,
+        marks: 2,
+        text: "You want bullet points on a slide to appear one by one when you click during the presentation. Which feature will you use?",
+        options: [
+          "Replace Fonts",
+          "Animation",
+          "Slide Master",
+          "Transition"
+        ],
+        correctIndex: 1
+      },
+      {
+        id: 22,
+        marks: 3,
+        text: "A design lead asks a team member to create an image for a campaign and says, \"Use nice colours.\" The designer chooses bright, high-contrast colours. When the image is reviewed, the lead says, \"I was expecting pastel shades,\" and asks for a rework.\nWhat do you think has caused this confusion?",
+        options: [
+          "The instruction \"nice colours\" was unclear and open to interpretation",
+          "The designer and reviewer have different design styles",
+          "The design software limited colour options",
+          "The image was created in a hurry"
+        ],
+        correctIndex: 0
+      },
+      {
+        id: 23,
+        marks: 2,
+        text: "While editing a file in Word, the program stops responding and shows \"Not Responding.\" What should you do?",
+        options: [
+          "Force close the application and reopen it",
+          "Disconnect the internet",
+          "Keep clicking everywhere repeatedly",
+          "Immediately shut down the entire computer"
+        ],
+        correctIndex: 0
+      },
+      {
+        id: 24,
+        marks: 3,
+        text: "An adjective is a word that describes or modifies a noun, giving more information about it (e.g., size, color, quality, quantity). Following this, which word in the following sentence is an adjective?\n\"She gave clear instructions to the team.\"",
+        options: [
+          "instructions",
+          "To",
+          "Clear",
+          "Gave"
+        ],
+        correctIndex: 2
+      },
+      {
+        id: 25,
+        marks: 3,
+        text: "During lunch break, a colleague shows you an AI-generated image they created of another team member. The image is meant to be \"funny,\" but it makes the colleague look unprofessional and could embarrass them or harm their reputation. They ask you to help refine the prompt so the image looks even more convincing.\nWhat is the most appropriate response ?",
+        options: [
+          "Suggest better prompts and tools to make the fake image look more realistic",
+          "Save a copy of the image and share it privately with other friends or coworkers",
+          "Ignore the situation, as it's harmless since it's meant as a joke",
+          "Refuse to participate, explain that it is unethical, and report the incident if necessary"
+        ],
+        correctIndex: 3
+      },
+      {
+        id: 26,
+        marks: 2,
+        text: "HR is creating an employee sheet. In the \"Department\" column, they want users to select from a drop-down list (Sales, HR, Finance, IT) instead of typing, so there are no spelling mistakes.\nWhich feature should they use ?",
+        options: [
+          "Conditional Formatting",
+          "Flash Fill",
+          "Filter",
+          "Data Validation"
+        ],
+        correctIndex: 3
+      },
+      {
+        id: 27,
+        marks: 3,
+        text: "Statement:\nA cluttered desk with used cups, papers, and food wrappers often makes colleagues uncomfortable working nearby.\nWhat is the underlying assumption? Select the most appropriate one",
+        options: [
+          "Some employees are naturally untidy",
+          "A tidy workspace reflects professionalism and respect for shared spaces",
+          "Colleagues prefer quiet work environments",
+          "Messy desks usually lead to lower work productivity"
+        ],
+        correctIndex: 1
+      },
+      {
+        id: 28,
+        marks: 2,
+        text: "Fill in the blank with the correct option.\n\"The team leader, along with his team members, _______ attending the client meeting today.\"",
+        options: [
+          "are",
+          "is",
+          "Have been",
+          "were"
+        ],
+        correctIndex: 1
+      },
+      {
+        id: 29,
+        marks: 2,
+        text: "You have 20 pages of messy research notes for a marketing project and want a concise summary to present to your team. Choose the most suitable tool.",
+        options: [
+          "Suno AI",
+          "Gamma AI",
+          "Notebook LM",
+          "Canva AI"
+        ],
+        correctIndex: 2
+      },
+      {
+        id: 30,
+        marks: 2,
+        text: "Riya wants her company logo to appear in the same position on every slide. What is the best way to do this?",
+        options: [
+          "Copy and paste the logo onto each slide",
+          "Add the logo to each slide in Slide Sorter view",
+          "Add the logo using Design Ideas",
+          "Add the logo to the Slide Master"
+        ],
+        correctIndex: 3
+      }
+    ];
+
+    // Application State
+    const TOTAL_EXAM_SECONDS = 3600; // 1 hour = 3600 seconds
+    let state = {
+      candidateName: '',
+      candidateId: '',
+      currentQuestionIndex: 0,
+      viewMode: 'single', // 'single' or 'all'
+      answers: new Array(QUESTIONS.length).fill(null),
+      flagged: new Array(QUESTIONS.length).fill(false),
+      visited: new Array(QUESTIONS.length).fill(false),
+      secondsRemaining: TOTAL_EXAM_SECONDS,
+      timerInterval: null,
+      isPaused: false,
+      isSubmitted: false
+    };
+
+    // Format seconds into HH:MM:SS
+    function formatTime(totalSec) {
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      return [hrs, mins, secs].map(v => String(v).padStart(2, '0')).join(':');
+    }
+
+    // Escape HTML to safely render formulas and quotes
+    function escapeHTML(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Start Assessment
+    function startExam(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('candidateName').value.trim();
+      const idInput = document.getElementById('candidateId').value.trim();
+      if (!nameInput || !idInput) return;
+
+      state.candidateName = nameInput;
+      state.candidateId = idInput;
+      state.currentQuestionIndex = 0;
+      state.viewMode = 'single';
+      state.answers = new Array(QUESTIONS.length).fill(null);
+      state.flagged = new Array(QUESTIONS.length).fill(false);
+      state.visited = new Array(QUESTIONS.length).fill(false);
+      state.visited[0] = true;
+      state.secondsRemaining = TOTAL_EXAM_SECONDS;
+      state.isPaused = false;
+      state.isSubmitted = false;
+
+      // Update Header UI
+      document.getElementById('displayCandidateName').textContent = `${state.candidateName} (${state.candidateId})`;
+      document.getElementById('headerCandidateInfo').classList.remove('hidden');
+      const headerControls = document.getElementById('examHeaderControls');
+      headerControls.classList.remove('hidden');
+      headerControls.classList.add('flex');
+
+      // Switch screens
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('examScreen').classList.remove('hidden');
+
+      updateTimerUI();
+      renderExam();
+      startTimer();
+    }
+
+    // Countdown Timer Logic
+    function startTimer() {
+      clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        if (state.isPaused || state.isSubmitted) return;
+
+        state.secondsRemaining--;
+        updateTimerUI();
+
+        if (state.secondsRemaining <= 0) {
+          clearInterval(state.timerInterval);
+          submitExam('Auto-Submitted (Time Expired)');
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const display = document.getElementById('timerDisplay');
+      const box = document.getElementById('timerBox');
+      display.textContent = formatTime(Math.max(0, state.secondsRemaining));
+
+      // Visual warning thresholds: under 2 mins (red), under 10 mins (amber), normal (slate)
+      box.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-colors duration-300 ';
+      if (state.secondsRemaining <= 120) {
+        box.className += 'border-rose-300 bg-rose-50 text-rose-700 animate-pulse';
+      } else if (state.secondsRemaining <= 600) {
+        box.className += 'border-amber-300 bg-amber-50 text-amber-800';
+      } else {
+        box.className += 'border-slate-200 bg-slate-100 text-slate-800';
+      }
+    }
+
+    function togglePause() {
+      if (state.isSubmitted) return;
+      state.isPaused = !state.isPaused;
+      const overlay = document.getElementById('pauseOverlay');
+      const pauseText = document.getElementById('pauseText');
+
+      if (state.isPaused) {
+        document.getElementById('pausedTimeLabel').textContent = formatTime(state.secondsRemaining);
+        overlay.classList.remove('hidden');
+        pauseText.textContent = 'Resume';
+      } else {
+        overlay.classList.add('hidden');
+        pauseText.textContent = 'Pause';
+      }
+    }
+
+    // View Mode Toggle ('single' vs 'all')
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const singleBtn = document.getElementById('singleViewBtn');
+      const allBtn = document.getElementById('allViewBtn');
+      const paginationBar = document.getElementById('singlePaginationBar');
+
+      if (mode === 'single') {
+        singleBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-xs transition cursor-pointer';
+        allBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        paginationBar.classList.remove('hidden');
+      } else {
+        allBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-xs transition cursor-pointer';
+        singleBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        paginationBar.classList.add('hidden');
+        state.visited.fill(true);
+      }
+      renderExam();
+    }
+
+    // Render Questions & Palette
+    function renderExam() {
+      renderQuestions();
+      renderPalette();
+      updateProgress();
+      updatePaginationButtons();
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      const indicesToRender = state.viewMode === 'single'
+        ? [state.currentQuestionIndex]
+        : QUESTIONS.map((_, idx) => idx);
+
+      container.innerHTML = indicesToRender.map(idx => {
+        const q = QUESTIONS[idx];
+        const selectedOption = state.answers[idx];
+        const isFlagged = state.flagged[idx];
+        const isAnswered = selectedOption !== null;
+        const optionLetters = ['A', 'B', 'C', 'D'];
+
+        return `
+          <article id="question-card-${idx}" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden transition">
+            <!-- Question Meta Header -->
+            <div class="bg-slate-50/90 border-b border-slate-200/80 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">
+                  Question ${q.id} of ${QUESTIONS.length}
+                </span>
+                <span class="text-xs font-medium px-2.5 py-1 rounded-lg ${isAnswered ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-200/70 text-slate-600'}">
+                  ${isAnswered ? 'Answer saved' : 'Not yet answered'}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <span class="text-xs font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+                  Marked out of <strong class="text-slate-900">${q.marks.toFixed(2)}</strong>
+                </span>
+                <button type="button" onclick="toggleFlag(${idx})"
+                  class="px-2.5 py-1 rounded-lg border text-xs font-semibold flex items-center gap-1 transition cursor-pointer ${
+                    isFlagged
+                      ? 'bg-amber-50 border-amber-300 text-amber-800'
+                      : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                  }">
+                  <svg class="w-3.5 h-3.5 ${isFlagged ? 'fill-amber-500 text-amber-600' : 'text-slate-400'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+                  </svg>
+                  <span>${isFlagged ? 'Flagged' : 'Flag question'}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Question Prompt -->
+            <div class="p-5 sm:p-6 space-y-5">
+              <div class="text-slate-900 text-sm sm:text-base font-medium leading-relaxed whitespace-pre-line">${escapeHTML(q.text)}</div>
+
+              <!-- Options List -->
+              <div class="space-y-2.5" role="radiogroup" aria-label="Question ${q.id} options">
+                ${q.options.map((opt, optIdx) => {
+                  const isSelected = selectedOption === optIdx;
+                  return `
+                    <label onclick="selectOption(${idx}, ${optIdx})"
+                      class="group flex items-start gap-3.5 p-3.5 rounded-xl border-2 transition-all cursor-pointer select-none ${
+                        isSelected
+                          ? 'border-indigo-600 bg-indigo-50/60 shadow-2xs'
+                          : 'border-slate-200 hover:border-indigo-300 hover:bg-slate-50/80'
+                      }">
+                      <input type="radio" name="q_${idx}" value="${optIdx}" ${isSelected ? 'checked' : ''} class="sr-only" />
+                      <span class="w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 transition ${
+                        isSelected
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-slate-100 text-slate-600 group-hover:bg-indigo-100 group-hover:text-indigo-700'
+                      }">
+                        ${optionLetters[optIdx]}
+                      </span>
+                      <span class="text-sm sm:text-[15px] leading-snug pt-0.5 ${isSelected ? 'text-indigo-950 font-semibold' : 'text-slate-700'}">
+                        ${escapeHTML(opt)}
+                      </span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderPalette() {
+      const grid = document.getElementById('paletteGrid');
+      const flaggedCount = state.flagged.filter(Boolean).length;
+      document.getElementById('flaggedCountBadge').textContent = `${flaggedCount} Flagged`;
+
+      grid.innerHTML = QUESTIONS.map((q, idx) => {
+        const isCurrent = state.viewMode === 'single' && state.currentQuestionIndex === idx;
+        const isAnswered = state.answers[idx] !== null;
+        const isFlagged = state.flagged[idx];
+
+        let btnClasses = 'relative h-9 rounded-lg text-xs font-bold flex items-center justify-center transition cursor-pointer ';
+        if (isAnswered) {
+          btnClasses += 'bg-emerald-600 text-white hover:bg-emerald-700 ';
+        } else if (state.visited[idx]) {
+          btnClasses += 'bg-slate-100 text-slate-800 border border-slate-300 hover:bg-slate-200 ';
+        } else {
+          btnClasses += 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-50 ';
+        }
+
+        if (isCurrent) {
+          btnClasses += 'ring-2 ring-offset-1 ring-indigo-600 ';
+        }
+
+        return `
+          <button type="button" onclick="jumpToQuestion(${idx})" class="${btnClasses}" title="Question ${q.id} (${q.marks} marks)">
+            ${q.id}
+            ${isFlagged ? '<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-white"></span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateProgress() {
+      const answeredCount = state.answers.filter(a => a !== null).length;
+      const pct = Math.round((answeredCount / QUESTIONS.length) * 100);
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('progressText').textContent = `${answeredCount} / ${QUESTIONS.length} Answered`;
+    }
+
+    function updatePaginationButtons() {
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtnText = document.getElementById('nextBtnText');
+      prevBtn.disabled = state.currentQuestionIndex === 0;
+      nextBtnText.textContent = state.currentQuestionIndex === QUESTIONS.length - 1 ? 'Review & Finish' : 'Next Question';
+    }
+
+    // User Interactions
+    function selectOption(questionIdx, optionIdx) {
+      state.answers[questionIdx] = optionIdx;
+      state.visited[questionIdx] = true;
+      renderExam();
+    }
+
+    function clearCurrentAnswer() {
+      state.answers[state.currentQuestionIndex] = null;
+      renderExam();
+    }
+
+    function toggleFlag(questionIdx) {
+      state.flagged[questionIdx] = !state.flagged[questionIdx];
+      renderExam();
+    }
+
+    function jumpToQuestion(idx) {
+      state.currentQuestionIndex = idx;
+      state.visited[idx] = true;
+      if (state.viewMode === 'all') {
+        renderPalette();
+        const el = document.getElementById(`question-card-${idx}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        renderExam();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function navigateQuestion(delta) {
+      const nextIdx = state.currentQuestionIndex + delta;
+      if (nextIdx >= QUESTIONS.length) {
+        openSubmitModal();
+        return;
+      }
+      if (nextIdx >= 0 && nextIdx < QUESTIONS.length) {
+        jumpToQuestion(nextIdx);
+      }
+    }
+
+    // Submit Confirmation Modal
+    function openSubmitModal() {
+      const answeredCount = state.answers.filter(a => a !== null).length;
+      const unansweredCount = QUESTIONS.length - answeredCount;
+      const flaggedCount = state.flagged.filter(Boolean).length;
+
+      document.getElementById('modalSummaryText').textContent =
+        `You have answered ${answeredCount} out of ${QUESTIONS.length} questions. Once submitted, your answers will be locked and graded.`;
+
+      const warningEl = document.getElementById('modalUnansweredWarning');
+      if (unansweredCount > 0 || flaggedCount > 0) {
+        warningEl.textContent = `Heads up: ${unansweredCount} question(s) unanswered and ${flaggedCount} question(s) flagged for review.`;
+        warningEl.classList.remove('hidden');
+      } else {
+        warningEl.classList.add('hidden');
+      }
+
+      document.getElementById('submitModal').classList.remove('hidden');
+    }
+
+    function closeSubmitModal() {
+      document.getElementById('submitModal').classList.add('hidden');
+    }
+
+    // Final Submission & Grading
+    function submitExam(reason) {
+      if (state.isSubmitted) return;
+      state.isSubmitted = true;
+      state.isPaused = false;
+      clearInterval(state.timerInterval);
+
+      closeSubmitModal();
+      document.getElementById('pauseOverlay').classList.add('hidden');
+      document.getElementById('examScreen').classList.add('hidden');
+      document.getElementById('examHeaderControls').classList.add('hidden');
+      document.getElementById('examHeaderControls').classList.remove('flex');
+      document.getElementById('resultScreen').classList.remove('hidden');
+
+      // Calculate Scores
+      let earnedMarks = 0;
+      const totalMarks = QUESTIONS.reduce((sum, q) => sum + q.marks, 0); // 70.00
+      let correctCount = 0;
+      let unansweredCount = 0;
+
+      QUESTIONS.forEach((q, idx) => {
+        const userAns = state.answers[idx];
+        if (userAns === null) {
+          unansweredCount++;
+        } else if (userAns === q.correctIndex) {
+          earnedMarks += q.marks;
+          correctCount++;
+        }
+      });
+
+      const incorrectCount = QUESTIONS.length - correctCount;
+      const percentage = ((earnedMarks / totalMarks) * 100).toFixed(1);
+      const elapsedSeconds = TOTAL_EXAM_SECONDS - Math.max(0, state.secondsRemaining);
+      const elapsedMins = Math.floor(elapsedSeconds / 60);
+      const elapsedSecs = elapsedSeconds % 60;
+
+      // Populate Result Header
+      document.getElementById('submissionReasonBadge').textContent = `State: ${reason}`;
+      document.getElementById('resCandidateName').textContent = state.candidateName;
+      document.getElementById('resCandidateId').textContent = state.candidateId;
+      document.getElementById('resGradeText').textContent = `${earnedMarks.toFixed(2)} / ${totalMarks.toFixed(2)}`;
+      document.getElementById('resPercentText').textContent = `${percentage}% Score`;
+      document.getElementById('resTimeTaken').textContent = `${elapsedMins} mins ${elapsedSecs} secs`;
+      document.getElementById('resCorrectCount').textContent = `${correctCount} / ${QUESTIONS.length}`;
+      document.getElementById('resIncorrectCount').textContent = `${incorrectCount} / ${QUESTIONS.length}`;
+      document.getElementById('resUnansweredSub').textContent = `${unansweredCount} unanswered`;
+
+      filterReview('all');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Render Detailed Question Review
+    function filterReview(filterType) {
+      // Update filter button styles
+      const btns = {
+        all: document.getElementById('revFilterAll'),
+        correct: document.getElementById('revFilterCorrect'),
+        incorrect: document.getElementById('revFilterIncorrect')
+      };
+      Object.entries(btns).forEach(([key, btn]) => {
+        btn.className = key === filterType
+          ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs cursor-pointer'
+          : 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer';
+      });
+
+      const container = document.getElementById('reviewContainer');
+      const optionLetters = ['A', 'B', 'C', 'D'];
+
+      const filtered = QUESTIONS.map((q, idx) => ({ q, idx })).filter(({ q, idx }) => {
+        const isCorrect = state.answers[idx] === q.correctIndex;
+        if (filterType === 'correct') return isCorrect;
+        if (filterType === 'incorrect') return !isCorrect;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+            No questions match this filter category.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ q, idx }) => {
+        const userAns = state.answers[idx];
+        const isCorrect = userAns === q.correctIndex;
+        const isUnanswered = userAns === null;
+        const awarded = isCorrect ? q.marks : 0;
+
+        let statusBadge = '';
+        if (isCorrect) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">Correct (+${q.marks.toFixed(2)})</span>`;
+        } else if (isUnanswered) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold">Not Answered (0.00)</span>`;
+        } else {
+          statusBadge = `<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-bold">Incorrect (0.00)</span>`;
+        }
+
+        return `
+          <div class="bg-white rounded-2xl border ${isCorrect ? 'border-emerald-200' : 'border-rose-200'} shadow-2xs overflow-hidden">
+            <div class="px-5 py-3.5 ${isCorrect ? 'bg-emerald-50/60' : 'bg-rose-50/50'} border-b border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="font-bold text-sm text-slate-900">Question ${q.id}</span>
+                ${statusBadge}
+              </div>
+              <span class="text-xs font-semibold text-slate-600">
+                Mark ${awarded.toFixed(2)} out of ${q.marks.toFixed(2)}
+              </span>
+            </div>
+
+            <div class="p-5 space-y-4">
+              <div class="text-sm sm:text-base text-slate-900 font-medium whitespace-pre-line">${escapeHTML(q.text)}</div>
+
+              <div class="space-y-2">
+                ${q.options.map((opt, optIdx) => {
+                  const isThisCorrect = optIdx === q.correctIndex;
+                  const isThisUserChoice = optIdx === userAns;
+
+                  let rowClass = 'border-slate-200 bg-white text-slate-700';
+                  let badge = '';
+
+                  if (isThisCorrect) {
+                    rowClass = 'border-emerald-500 bg-emerald-50/80 text-emerald-950 font-semibold';
+                    badge = `<span class="ml-auto text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 text-white shrink-0">Correct Answer</span>`;
+                  } else if (isThisUserChoice && !isThisCorrect) {
+                    rowClass = 'border-rose-400 bg-rose-50/80 text-rose-950 font-medium';
+                    badge = `<span class="ml-auto text-[11px] font-bold px-2 py-0.5 rounded bg-rose-600 text-white shrink-0">Your Answer</span>`;
+                  }
+
+                  return `
+                    <div class="flex items-center gap-3 p-3 rounded-xl border ${rowClass} text-sm">
+                      <span class="w-6 h-6 rounded-md text-xs font-bold flex items-center justify-center shrink-0 ${
+                        isThisCorrect ? 'bg-emerald-600 text-white' : isThisUserChoice ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600'
+                      }">
+                        ${optionLetters[optIdx]}
+                      </span>
+                      <span class="leading-snug">${escapeHTML(opt)}</span>
+                      ${badge}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Reset back to Start Screen for Retake
+    function retakeExam() {
+      clearInterval(state.timerInterval);
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('headerCandidateInfo').classList.add('hidden');
+      document.getElementById('startScreen').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
